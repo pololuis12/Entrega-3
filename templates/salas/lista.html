@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Salas — ReservaSalas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold"><i class="bi bi-door-open"></i> Salas Disponibles</h2>
+  {% if current_user.rol == 'admin' %}
+  <a href="{{ url_for('salas.nueva') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> Nueva Sala
+  </a>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  {% for sala in salas %}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-building"></i> {{ sala.nombre }}</h5>
+      </div>
+      <div class="card-body">
+        <p class="mb-2">
+          <i class="bi bi-people-fill text-muted"></i>
+          <strong>Capacidad:</strong> {{ sala.capacidad }} personas
+        </p>
+        {% if sala.descripcion %}
+        <p class="text-muted mb-0 small">{{ sala.descripcion }}</p>
+        {% endif %}
+      </div>
+      <div class="card-footer d-flex gap-2">
+        <a href="{{ url_for('reservas.nueva') }}?sala={{ sala.id }}"
+           class="btn btn-primary btn-sm flex-fill">
+          <i class="bi bi-calendar-plus"></i> Reservar
+        </a>
+        {% if current_user.rol == 'admin' %}
+        <a href="{{ url_for('salas.editar', id=sala.id) }}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-pencil"></i>
+        </a>
+        <form action="{{ url_for('salas.eliminar', id=sala.id) }}" method="POST"
+              onsubmit="return confirm('¿Eliminar la sala {{ sala.nombre }}?')">
+          <button class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-trash"></i>
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12 text-center text-muted py-5">
+    <i class="bi bi-building-x" style="font-size:3rem;"></i>
+    <p class="mt-2">No hay salas registradas aún.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

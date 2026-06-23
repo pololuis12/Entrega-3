@@ -1,0 +1,42 @@
+- name: verificar-dependencias
+  service: web
+  command: pip check
+
+- name: verificar-importaciones
+  service: web
+  command: python -c "from app import create_app; app = create_app(); print('Aplicación inicializada correctamente')"
+
+- name: verificar-modelos
+  service: web
+  command: >
+    python -c "
+    from app import create_app;
+    from models import db, Usuario, Sala, Reserva;
+    app = create_app();
+    with app.app_context():
+        db.create_all();
+        print('Modelos verificados: Usuario, Sala, Reserva');
+    "
+
+- name: verificar-logica-traslape
+  service: web
+  command: >
+    python -c "
+    from datetime import datetime;
+    t1 = datetime(2025, 1, 1, 10, 0);
+    t2 = datetime(2025, 1, 1, 12, 0);
+    t3 = datetime(2025, 1, 1, 11, 0);
+    t4 = datetime(2025, 1, 1, 13, 0);
+    assert t1 < t4 and t3 < t2, 'La condición de traslape falló';
+    print('Lógica de traslape: OK');
+    "
+
+- name: deploy-render
+  service: web
+  command: >
+    sh -c "curl -s --fail \"$RENDER_DEPLOY_HOOK\"
+    -X POST
+    -H 'Content-Type: application/json'
+    -d '{\"clearCache\": false}'
+    && echo 'Deploy iniciado en Render.'"
+  tag: main

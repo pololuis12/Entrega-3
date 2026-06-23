@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Usuarios — ReservaSalas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold"><i class="bi bi-people"></i> Gestión de Usuarios</h2>
+  <a href="{{ url_for('admin.nuevo_usuario') }}" class="btn btn-primary">
+    <i class="bi bi-person-plus"></i> Nuevo Usuario
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Reservas</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in usuarios %}
+          <tr>
+            <td class="text-muted small">{{ u.id }}</td>
+            <td><strong>{{ u.nombre }}</strong></td>
+            <td>{{ u.email }}</td>
+            <td>
+              {% if u.rol == 'admin' %}
+              <span class="badge bg-warning text-dark">Admin</span>
+              {% else %}
+              <span class="badge bg-secondary">Usuario</span>
+              {% endif %}
+            </td>
+            <td>{{ u.reservas | length }}</td>
+            <td>
+              {% if u.id != current_user.id %}
+              <form action="{{ url_for('admin.eliminar_usuario', id=u.id) }}" method="POST"
+                    onsubmit="return confirm('¿Eliminar al usuario {{ u.nombre }}?')">
+                <button class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-trash"></i> Eliminar
+                </button>
+              </form>
+              {% else %}
+              <span class="text-muted small">(tú)</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

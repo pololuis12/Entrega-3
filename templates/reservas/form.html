@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Nueva Reserva — ReservaSalas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="bi bi-calendar-plus"></i> Nueva Reserva</h5>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Sala</label>
+            <select name="id_sala" class="form-select" required>
+              <option value="">— Seleccionar sala —</option>
+              {% for sala in salas %}
+              <option value="{{ sala.id }}"
+                      {% if request.args.get('sala') == sala.id|string %}selected{% endif %}>
+                {{ sala.nombre }} — {{ sala.capacidad }} personas
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Fecha y Hora de Inicio</label>
+            <input type="datetime-local" name="fecha_inicio" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Fecha y Hora de Fin</label>
+            <input type="datetime-local" name="fecha_fin" class="form-control" required>
+          </div>
+
+          <div class="alert alert-info d-flex align-items-center gap-2 mb-4">
+            <i class="bi bi-shield-check fs-5"></i>
+            <span>El sistema verificará automáticamente que no existan traslapes con otras reservas activas.</span>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-calendar-check"></i> Confirmar Reserva
+            </button>
+            <a href="{{ url_for('reservas.dashboard') }}" class="btn btn-outline-secondary">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+name: CI/CD — Entrega 3 (GitHub Actions)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Entrega3
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir e iniciar contenedores
+        run: docker compose up -d --build
+
+      - name: Esperar a que la aplicación esté disponible
+        run: |
+          echo "Esperando al servicio web..."
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:5000/login > /dev/null 2>&1; then
+              echo "Servicio disponible (intento $i)"
+              exit 0
+            fi
+            echo "Intento $i/30 — esperando 3s..."
+            sleep 3
+          done
+          echo "ERROR: la app no respondió en 90 segundos"
+          exit 1
+
+      - name: Verificar estado de los contenedores
+        run: docker compose ps
+
+      - name: Probar endpoint /login (HTTP 200)
+        run: |
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/login)
+          echo "HTTP /login: $CODE"
+          [ "$CODE" = "200" ]
+
+      - name: Probar /dashboard sin sesión (HTTP 302)
+        run: |
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/dashboard)
+          echo "HTTP /dashboard sin sesión: $CODE"
+          [ "$CODE" = "302" ]
+
+      - name: Probar /salas sin sesión (HTTP 302)
+        run: |
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/salas)
+          echo "HTTP /salas sin sesión: $CODE"
+          [ "$CODE" = "302" ]
+
+      - name: Mostrar logs si algo falló
+        if: failure()
+        run: docker compose logs
+
+      - name: Detener contenedores
+        if: always()
+        run: docker compose down -v
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - name: Trigger deploy en Render
+        run: |
+          curl -s --fail "${{ secrets.RENDER_DEPLOY_HOOK }}" \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d '{"clearCache": false}'
+          echo "Deploy iniciado en Render."

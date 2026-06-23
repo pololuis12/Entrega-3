@@ -1,0 +1,59 @@
+language: minimal
+
+services:
+  - docker
+
+env:
+  - COMPOSE_PROJECT_NAME=entrega3
+
+before_install:
+  - docker --version
+  - docker compose version
+
+install:
+  - docker compose up -d --build
+
+before_script:
+  - |
+    echo "Esperando al servicio web..."
+    for i in $(seq 1 30); do
+      if curl -sf http://localhost:5000/login > /dev/null 2>&1; then
+        echo "Servicio disponible (intento $i)"
+        break
+      fi
+      echo "Intento $i/30 — esperando 3s..."
+      sleep 3
+      if [ "$i" = "30" ]; then
+        echo "ERROR: la aplicación no respondió en 90 segundos"
+        docker compose logs
+        exit 1
+      fi
+    done
+
+script:
+  - |
+    CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/login)
+    echo "GET /login → HTTP $CODE"
+    [ "$CODE" = "200" ]
+  - |
+    CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/dashboard)
+    echo "GET /dashboard (sin sesión) → HTTP $CODE"
+    [ "$CODE" = "302" ]
+  - |
+    CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5000/salas)
+    echo "GET /salas (sin sesión) → HTTP $CODE"
+    [ "$CODE" = "302" ]
+  - docker compose ps
+
+deploy:
+  provider: script
+  script: >
+    curl -s --fail "$RENDER_DEPLOY_HOOK"
+    -X POST
+    -H "Content-Type: application/json"
+    -d '{"clearCache": false}'
+  on:
+    branch: main
+
+after_script:
+  - docker compose down -v

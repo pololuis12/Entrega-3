@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ accion }} Sala — ReservaSalas{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">
+          <i class="bi bi-door-open"></i> {{ accion }} Sala
+        </h5>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nombre de la Sala</label>
+            <input type="text" name="nombre" class="form-control" required
+                   value="{{ sala.nombre if sala else '' }}"
+                   placeholder="Ej: Sala de Reuniones A">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Capacidad (personas)</label>
+            <input type="number" name="capacidad" class="form-control" required min="1"
+                   value="{{ sala.capacidad if sala else '' }}">
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Descripción</label>
+            <textarea name="descripcion" class="form-control" rows="3"
+                      placeholder="Descripción opcional...">{{ sala.descripcion if sala else '' }}</textarea>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-save"></i> {{ accion }} Sala
+            </button>
+            <a href="{{ url_for('salas.lista') }}" class="btn btn-outline-secondary">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
