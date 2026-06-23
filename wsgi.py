@@ -1,4 +1,3 @@
-from app import create_app, init_db
+from app import create_app
 
 app = create_app()
-init_db(app)
